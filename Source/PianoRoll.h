@@ -38,6 +38,14 @@ public:
         { g.setColour (isBlack (p) ? raised : text); g.fillRect (0, yOf (p), keyW - 1, rowH - 1);
           if (p % 12 == 0) { g.setColour (ink); g.drawText (name (p), 0, yOf (p), keyW - 6, rowH, juce::Justification::centredRight); } }
     }
+    void addNote()
+    {
+        const juce::ScopedLock l (project.lock);
+        const double start = std::floor (scrollBeat * 4.0) / 4.0;
+        const int pitch = juce::jlimit (0, 127, topPitch - 5);
+        project.notes.push_back ({ layer, pitch, start, 1.0, 0.8f });
+        repaint();
+    }
     void mouseDown (const juce::MouseEvent& e) override
     { const juce::ScopedLock l (project.lock); velocityDrag = e.y >= getHeight() - velH; drag = find (e.position, velocityDrag);
       if (drag < 0) return; if (e.mods.isPopupMenu()) { project.notes.erase (project.notes.begin() + drag); drag = -1; repaint(); return; }
