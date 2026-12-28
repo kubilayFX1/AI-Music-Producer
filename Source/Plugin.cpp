@@ -48,6 +48,8 @@ public:
         for (int i = 0; i < 7; ++i) { tabs[i].setButtonText (names[i]); tabs[i].setRadioGroupId (1); tabs[i].setClickingTogglesState (true);
           tabs[i].onClick = [this, i] { if (tabs[i].getToggleState()) select (i); }; addAndMakeVisible (tabs[i]); }
         for (auto* b : { &load, &play, &stop, &send }) { b->setEnabled (false); addAndMakeVisible (b); }
+        addAndMakeVisible (addNote); addNote.setButtonText (T ("Nota Ekle"));
+        addNote.onClick = [this] { roll.addNote(); };
         load.setButtonText (T ("Referans yükle (Faz 2’de)")); play.setButtonText (T ("Çal")); stop.setButtonText ("Durdur"); send.setButtonText (T ("Gönder"));
         roll.onHover = [this] (const juce::String& s) { hover = s; repaint(); };
         leftSplit.changed = rightSplit.changed = [this] { resized(); repaint(); };
@@ -84,9 +86,11 @@ public:
         left = r.removeFromLeft (proc.project.leftW); leftSplit.setBounds (r.removeFromLeft (4)); right = r.removeFromRight (proc.project.rightW);
         rightSplit.setBounds (r.removeFromRight (4)); centre = r; load.setBounds (left.reduced (12, 0).withY (left.getY() + 44).withHeight (32));
         send.setBounds (right.reduced (12).removeFromBottom (32)); roll.setBounds (centre.withTrimmedTop (36));
+        addNote.setVisible (shownTab >= 2 && shownTab <= 4);
+        addNote.setBounds (centre.getRight() - 110, centre.getY() + 2, 98, 30);
     }
 private:
-    Processor& proc; Look look; PianoRoll roll; Splitter leftSplit, rightSplit; juce::TextButton tabs[7], load, play, stop, send;
+    Processor& proc; Look look; PianoRoll roll; Splitter leftSplit, rightSplit; juce::TextButton tabs[7], load, play, stop, send, addNote;
     juce::Rectangle<int> left, centre, right; juce::String layerTitle, emptyText, hover; int shownTab = -1;
     static void heading (juce::Graphics& g, const juce::String& s, juce::Rectangle<int> r)
     { g.setColour (ui::text); g.setFont (juce::FontOptions (14.0f, juce::Font::bold)); g.drawText (s, r.reduced (14, 0), juce::Justification::centredLeft);
